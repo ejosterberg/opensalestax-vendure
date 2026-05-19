@@ -1,9 +1,10 @@
 # Current State — opensalestax-vendure
 
-**Last updated:** 2026-05-14 (v1.1.0 shipped to GitHub + NPM)
-**Status:** **v1.1.0 shipped via Trusted Publishing (OIDC + SLSA provenance).**
-Kickoff plan complete; phase-02 + phase-03 features bundled into
-v1.1.0. Next session picks from the v1.2 backlog.
+**Last updated:** 2026-05-19 (v1.4.0 shipped to GitHub + NPM)
+**Status:** **v1.4.0 shipped via Trusted Publishing (OIDC + SLSA provenance).**
+CP-9 first-class shipping is live. Merchants now have an opt-in
+`ostaxShippingCalculator` for destination-based shipping tax driven
+by the engine's per-state taxability rules.
 
 ## What's shipped
 
@@ -11,6 +12,11 @@ v1.1.0. Next session picks from the v1.2 backlog.
 |---------|------|-----|-----|-------|
 | v1.0.0 | 2026-05-13 | [v1.0.0](https://github.com/ejosterberg/opensalestax-vendure/releases/tag/v1.0.0) | published | First production release; manual bootstrap publish (token + 2FA bypass) |
 | v1.1.0 | 2026-05-14 | [v1.1.0](https://github.com/ejosterberg/opensalestax-vendure/releases/tag/v1.1.0) | published | TaxZoneStrategy + per-product category mapping; first OIDC + SLSA-provenance publish via release.yml |
+| v1.2.0 | 2026-05-14 | [v1.2.0](https://github.com/ejosterberg/opensalestax-vendure/releases/tag/v1.2.0) | published | Per-state nexus filter (`enabledStates` / `disabledStates`) |
+| v1.3.0 | 2026-05-14 | [v1.3.0](https://github.com/ejosterberg/opensalestax-vendure/releases/tag/v1.3.0) | published | Drop embedded client; depend on `@ejosterberg/opensalestax` SDK |
+| v1.3.1 | 2026-05-17 | — | published | Dual-license Apache-2.0 OR GPL-2.0-or-later |
+| v1.3.2 | 2026-05-19 | [v1.3.2](https://github.com/ejosterberg/opensalestax-vendure/releases/tag/v1.3.2) | published | Bump SDK constraint to ^0.2.0 (capabilities() exposure) |
+| v1.4.0 | 2026-05-19 | [v1.4.0](https://github.com/ejosterberg/opensalestax-vendure/releases/tag/v1.4.0) | published | **CP-9 first-class shipping** — `ostaxShippingCalculator` exported; SDK ^0.3.0 |
 
 - GitHub: <https://github.com/ejosterberg/opensalestax-vendure>
 - NPM: <https://www.npmjs.com/package/@ejosterberg/vendure-plugin-opensalestax>
@@ -32,17 +38,18 @@ v1.1.0. Next session picks from the v1.2 backlog.
   `init({ failHard: true })`.
 - Boot-time `/v1/health` probe so engine reachability problems
   surface at server-start.
-- 60 tests (58 unit + 2 integration via `@vendure/testing`):
-  - `tests/unit/ostax-client.test.ts` — 12 tests
+- 109 tests (107 unit + 2 integration via `@vendure/testing`):
   - `tests/unit/config.test.ts` — 24 tests
-  - `tests/unit/ostax-tax-line.strategy.test.ts` — 22 tests
+  - `tests/unit/ostax-tax-line.strategy.test.ts` — 35 tests
+  - `tests/unit/ostax-tax-zone.strategy.test.ts` — 33 tests
+  - `tests/unit/ostax-shipping-calculator.test.ts` — 15 tests (CP-9)
   - `tests/integration/plugin.test.ts` — 2 tests
 - CI workflow at `.github/workflows/ci.yml` runs lint /
   typecheck / test / audit / build on every push to `main` and
   every PR. All runs green.
 - Apache-2.0 license, SPDX headers on every source file, DCO
   sign-off on every commit, no AI co-author trailers.
-- Coverage: 91.0% lines, 80.21% branches.
+- Coverage: 99.19% lines, 83.23% branches (v1.4.0).
 
 ## Quality + security baseline
 
