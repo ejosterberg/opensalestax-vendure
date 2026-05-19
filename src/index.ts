@@ -16,6 +16,7 @@
 export { OpenSalesTaxPlugin } from './opensalestax.plugin';
 export { OstaxTaxLineStrategy } from './strategies/ostax-tax-line.strategy';
 export { OstaxTaxZoneStrategy } from './strategies/ostax-tax-zone.strategy';
+export { ostaxShippingCalculator } from './shipping/ostax-shipping-calculator';
 export { loadConfig } from './lib/config';
 // Re-export the SDK's public surface so downstream consumers can pull
 // types from this plugin without taking an explicit
@@ -28,6 +29,8 @@ export {
   type OpenSalesTaxClientOptions,
   type Address,
   type LineItem,
+  type ShippingInput,
+  type CalculatedShipping,
   type CalculationResult,
   type CalculatedLine,
   type JurisdictionRate,

@@ -7,6 +7,63 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-05-19
+
+### Added
+
+- **CP-9 first-class shipping — `ostaxShippingCalculator`.** A new
+  Vendure `ShippingCalculator` exported from the package root that
+  pulls shipping tax from the OpenSalesTax engine via the SDK's
+  new top-level `shipping` field (engine v0.59.0+ via the
+  `shipping_first_class` capability flag). Merchants add it to
+  `shippingOptions.shippingCalculators` in their `vendure-config.ts`,
+  then create a `ShippingMethod` in the admin UI that uses
+  `ostax-destination-shipping` as its calculator. The shipping
+  price is configured via the `rate` arg (in cents); the engine
+  derives the tax rate from the destination address + order line
+  items + per-state shipping-taxability rules (MN's
+  "tax-if-items-taxable" rule, MO/VA's "separately-stated" rule,
+  MD's shipping-vs-handling distinction, etc.). Optional args:
+  `method` (free-form label, e.g. `ups_ground`) and
+  `handlingCharge` (flag for MD).
+- `ShippingInput` + `CalculatedShipping` types re-exported from the
+  SDK so merchants can subclass or type their calculator code
+  without taking an explicit `@ejosterberg/opensalestax` dep.
+
+### Changed
+
+- **Bumps `@ejosterberg/opensalestax` constraint to `^0.3.0`.** Picks
+  up the new `shipping` argument on `client.calculate(addr, lines,
+  shipping?)` and the new `CalculationResult.shipping` /
+  `coverageWarning` response fields. Backward compatible — the
+  existing `OstaxTaxLineStrategy` is unchanged.
+
+### Notes
+
+- The new shipping calculator is **opt-in**. Merchants who don't
+  add it to `shippingOptions.shippingCalculators` see no change
+  — Vendure's built-in shipping calculators continue to work
+  (with hardcoded tax rates configured per ShippingMethod). Add
+  it when you want destination-based shipping tax.
+- Why a custom ShippingCalculator instead of extending the existing
+  TaxLineCalculationStrategy? Vendure's tax pipeline splits product-
+  line tax (driven by TaxLineCalculationStrategy, one call per
+  OrderLine) from shipping tax (driven by the ShippingMethod's
+  ShippingCalculator return value). There is no
+  `ShippingTaxLineStrategy` extension point in `@vendure/core 3.x`,
+  so making shipping tax destination-based requires a custom
+  ShippingCalculator. The two surfaces coexist cleanly: line tax
+  flows through `OstaxTaxLineStrategy`, shipping tax through
+  `ostaxShippingCalculator`.
+- All four config-level gates (USD-only, US-only, valid ZIP,
+  per-state nexus filter) apply to shipping tax exactly as they
+  do to line tax. Out-of-nexus orders get 0% shipping tax.
+- Engine v0.59.0+ required for the shipping field to actually
+  be calculated. Older engines silently ignore it; the calculator
+  returns 0% shipping tax and a debug log entry. Flag-gate on
+  `client.capabilities().features.shippingFirstClass` at setup
+  time if you need to detect this.
+
 ## [1.3.2] - 2026-05-19
 
 ### Changed
@@ -222,7 +279,11 @@ all re-exported from this package.
   descriptions, product names, and customer email are never
   logged.
 
-[Unreleased]: https://github.com/ejosterberg/opensalestax-vendure/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/ejosterberg/opensalestax-vendure/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/ejosterberg/opensalestax-vendure/compare/v1.3.2...v1.4.0
+[1.3.2]: https://github.com/ejosterberg/opensalestax-vendure/compare/v1.3.1...v1.3.2
+[1.3.1]: https://github.com/ejosterberg/opensalestax-vendure/compare/v1.3.0...v1.3.1
+[1.3.0]: https://github.com/ejosterberg/opensalestax-vendure/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/ejosterberg/opensalestax-vendure/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/ejosterberg/opensalestax-vendure/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/ejosterberg/opensalestax-vendure/compare/v0.1.0...v1.0.0

@@ -4,6 +4,7 @@ import { PluginCommonModule, VendurePlugin } from '@vendure/core';
 
 import { OstaxTaxLineStrategy } from './strategies/ostax-tax-line.strategy';
 import { OstaxTaxZoneStrategy } from './strategies/ostax-tax-zone.strategy';
+import { _captureShippingCalculatorOptions } from './shipping/ostax-shipping-calculator';
 import type { OpenSalesTaxPluginOptions } from './types';
 
 /**
@@ -37,6 +38,13 @@ import type { OpenSalesTaxPluginOptions } from './types';
       OpenSalesTaxPlugin.options,
     );
     config.taxOptions.taxZoneStrategy = new OstaxTaxZoneStrategy();
+    // The `ostaxShippingCalculator` is module-scoped (Vendure
+    // constructs ShippingCalculators at module-load time, before
+    // the plugin's `configuration()` hook fires) so we hand its
+    // captured options across here. Merchants opt into it by
+    // adding `ostaxShippingCalculator` to
+    // `shippingOptions.shippingCalculators` in vendure-config.
+    _captureShippingCalculatorOptions(OpenSalesTaxPlugin.options);
     return config;
   },
   compatibility: '^3.0.0',
